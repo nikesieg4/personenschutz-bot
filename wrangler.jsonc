@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "personenschutz-bot",
+  "main": "src/index.js",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+
+  // Alle 15 Minuten: Abmeldungen starten/beenden, Slash-Befehle aktuell halten
+  "triggers": { "crons": ["*/15 * * * *"] },
+
+  "durable_objects": {
+    "bindings": [{ "name": "SPEICHER", "class_name": "Speicher" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Speicher"] }],
+
+  // Keine Geheimnisse hier! Der Bot-Token liegt als Secret DISCORD_TOKEN im Worker.
+  "vars": {
+    "DISCORD_APP_ID": "1576284387241365767",
+    "DISCORD_PUBLIC_KEY": "",
+    "GUILD_ID": ""
+  }
+}
