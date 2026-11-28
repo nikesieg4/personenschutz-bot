@@ -17,7 +17,7 @@
   // Keine Geheimnisse hier! Der Bot-Token liegt als Secret DISCORD_TOKEN im Worker.
   "vars": {
     "DISCORD_APP_ID": "1576284387241365767",
-    "DISCORD_PUBLIC_KEY": "",
+    "DISCORD_PUBLIC_KEY": "c77b9555fbba33a1d2d9c2c6e7bbbf8c0923fa9560907cb96ab03258882d7081",
     "GUILD_ID": "1576267866053812335"
   }
 }
