@@ -255,10 +255,11 @@ const euro = (n) => `${n.toLocaleString("de-DE")} €`;
 
 const PREIS_PERSONENSCHUETZER = 2500; // pro Person und 30 Minuten
 
+// Stark gepanzert (80 %) – deshalb deutlich teurer als ein Personenschützer
 const FAHRZEUGE = [
-  ["Stuttgart Majestic", "Luxus-Limousine", 3000],
-  ["BKM M5", "Business-Limousine", 2500],
-  ["BKM M3 G80", "Sport-Limousine", 2000],
+  ["BKM M3 G80", "Hochleistungs-Sportlimousine", 7500],
+  ["Stuttgart Majestic", "Luxus-Limousine", 6500],
+  ["BKM M5", "Business-Sportlimousine", 5500],
 ];
 
 function preisliste() {
@@ -295,7 +296,7 @@ function preisliste() {
         title: "🚘 Fahrzeuge – optional",
         color: 0x475569,
         description: [
-          "🛡️ **Alle Fahrzeuge sind zu 80 % gepanzert.**",
+          "🛡️ **Alle Fahrzeuge sind zu 80 % gepanzert** – maximaler Schutz auf jeder Fahrt.",
           "Ein gebuchter Personenschützer fährt das Fahrzeug als Security Driver.",
           "",
           ...FAHRZEUGE.map(([name, art, preis]) => `**${name}** · ${art} — + ${euro(preis)}`),
