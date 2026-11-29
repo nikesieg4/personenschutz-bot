@@ -154,10 +154,9 @@ function bewerbungsregeln() {
       description: "Bevor du dich bewirbst, lies dir diese Regeln bitte vollständig durch.",
       fields: [
         { name: "✅ Voraussetzungen", value: [
-          "• Mindestens **16 Jahre** alt",
+          "• Mindestens **14 Jahre** alt",
           "• Funktionierendes **Mikrofon**",
           "• Aktiver Spieler auf **Berlin City RP**",
-          "• **Keine** Mitgliedschaft in einer anderen Fraktion",
           "• Keine offenen schweren Sanktionen auf dem Server",
         ].join("\n") },
         { name: "📝 Deine Bewerbung", value: [
