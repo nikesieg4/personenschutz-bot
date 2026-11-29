@@ -253,50 +253,62 @@ function willkommen(d) {
 
 const euro = (n) => `${n.toLocaleString("de-DE")} €`;
 
+const PREIS_PERSONENSCHUETZER = 2500; // pro Person und Stunde
+
+const FAHRZEUGE = [
+  ["Stuttgart Majestic", "Luxus-Limousine", 3000],
+  ["BKM M5", "Business-Limousine", 2500],
+  ["BKM M3 G80", "Sport-Limousine", 2000],
+];
+
 function preisliste() {
+  const teams = [1, 2, 3, 4, 5].map((n) => {
+    const zusatz = n >= 3 ? " · inkl. Detail Leader" : "";
+    return `**${n} Personenschützer**${zusatz} — ${euro(n * PREIS_PERSONENSCHUETZER)}`;
+  });
+  const beispielAuto = FAHRZEUGE[0];
+  const beispiel = 3 * PREIS_PERSONENSCHUETZER + beispielAuto[2];
   return {
     embeds: [
       {
         title: `💶 Preisliste – ${NAME}`,
         color: 0xd4af37,
         description:
-          "Professioneller Personenschutz für Privatpersonen, Unternehmen und Veranstaltungen.\n" +
-          "🛡️ **Alle Fahrzeuge unserer Flotte sind zu 80 % gepanzert.**\n\n" +
-          "*Alle Preise gelten pro Stunde, sofern nicht anders angegeben.*",
+          "Professioneller Personenschutz für Privatpersonen, Unternehmen und Veranstaltungen.\n\n" +
+          "**So funktioniert's:**\n" +
+          "`1` Du buchst die gewünschte Anzahl an **Personenschützern**.\n" +
+          "`2` Ab **3 Personenschützern** übernimmt einer davon als **Detail Leader** die Einsatzleitung – ohne Aufpreis.\n" +
+          "`3` Optional buchst du ein **Fahrzeug** dazu. Einer deiner Personenschützer fährt dann als **Security Driver**.\n\n" +
+          "*Alle Preise gelten pro Stunde.*",
       },
       {
-        title: "👤 Personal",
+        title: "👤 Personenschützer",
         color: 0x1d4ed8,
         description: [
-          `🕴️ **Personenschützer** (Close Protection) — ${euro(2500)}`,
-          `🎖️ **Detail Leader** (Einsatzleitung) — ${euro(3500)}`,
-          `🩺 **Tactical Medic** — ${euro(3000)}`,
-          `🕵️ **Intelligence** (Routen- & Gefährdungsanalyse, pauschal) — ${euro(5000)}`,
+          `Pro Personenschützer: **${euro(PREIS_PERSONENSCHUETZER)}** / Std.`,
+          "",
+          ...teams,
+          "*… größere Teams auf Anfrage*",
         ].join("\n"),
       },
       {
-        title: "🚘 Fahrzeuge – inkl. Security Driver",
+        title: "🚘 Fahrzeuge – optional",
         color: 0x475569,
         description: [
-          `**Klasse A – Limousine** · Stuttgart Majestic\n└ Diskret und komfortabel für bis zu 3 Fahrgäste — ${euro(3000)}`,
-          `**Klasse B – SUV**\n└ Mehr Platz und Präsenz für bis zu 4 Fahrgäste — ${euro(4000)}`,
-          `**Klasse C – Van**\n└ Für Gruppen oder Team und Klient gemeinsam — ${euro(5000)}`,
+          "🛡️ **Alle Fahrzeuge sind zu 80 % gepanzert.**",
+          "Ein gebuchter Personenschützer fährt das Fahrzeug als Security Driver.",
           "",
-          "🛡️ *Jedes Fahrzeug ist zu 80 % gepanzert.*",
+          ...FAHRZEUGE.map(([name, art, preis]) => `**${name}** · ${art} — + ${euro(preis)}`),
+          "*Weitere Fahrzeuge auf Anfrage*",
         ].join("\n"),
       },
       {
-        title: "📦 Pakete",
+        title: "🧮 Beispiel",
         color: 0x0d9488,
-        fields: [
-          { name: "🥉 Bronze", inline: true,
-            value: `1 Personenschützer\n1 Fahrzeug Klasse A\n**${euro(5000)}** / Std.` },
-          { name: "🥈 Silber", inline: true,
-            value: `Detail Leader\n2 Personenschützer\n1 Fahrzeug Klasse B\n**${euro(12000)}** / Std.` },
-          { name: "🥇 Gold", inline: true,
-            value: `Detail Leader\n3 Personenschützer\nTactical Medic\nKonvoi: Klasse A + B\n**${euro(22000)}** / Std.` },
-          { name: "🎪 Veranstaltungen & Sonderaufträge", value: "Individuelles Angebot – einfach anfragen." },
-        ],
+        description:
+          `3 Personenschützer (inkl. Detail Leader) + ${beispielAuto[0]}\n` +
+          `${euro(3 * PREIS_PERSONENSCHUETZER)} + ${euro(beispielAuto[2])} = **${euro(beispiel)}** / Std.\n` +
+          "└ einer fährt als Security Driver, einer leitet den Einsatz",
       },
       {
         title: "ℹ️ Hinweise",
