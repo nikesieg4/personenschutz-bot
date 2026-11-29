@@ -1,8 +1,8 @@
 // Regelwerk und Hierarchie: werden in ihre Kanäle gepostet und bei
 // erneutem Aufruf bearbeitet statt doppelt gepostet.
-import { api, serverDaten, findeKanal, rolleId } from "./discord.js";
+import { api, serverDaten, findeKanal, rolleId, cacheLeeren } from "./discord.js";
 import { speicher } from "./speicher.js";
-import { K } from "./konfig.js";
+import { K, KAT } from "./konfig.js";
 import { PANELS } from "./panels.js";
 
 const NAME = "Titan Personenschutz";
@@ -248,6 +248,86 @@ function willkommen(d) {
   };
 }
 
+
+// ---------------- Preisliste ----------------
+
+const euro = (n) => `${n.toLocaleString("de-DE")} €`;
+
+function preisliste() {
+  return {
+    embeds: [
+      {
+        title: `💶 Preisliste – ${NAME}`,
+        color: 0xd4af37,
+        description:
+          "Professioneller Personenschutz für Privatpersonen, Unternehmen und Veranstaltungen.\n" +
+          "🛡️ **Alle Fahrzeuge unserer Flotte sind zu 80 % gepanzert.**\n\n" +
+          "*Alle Preise gelten pro Stunde, sofern nicht anders angegeben.*",
+      },
+      {
+        title: "👤 Personal",
+        color: 0x1d4ed8,
+        description: [
+          `🕴️ **Personenschützer** (Close Protection) — ${euro(2500)}`,
+          `🎖️ **Detail Leader** (Einsatzleitung) — ${euro(3500)}`,
+          `🩺 **Tactical Medic** — ${euro(3000)}`,
+          `🕵️ **Intelligence** (Routen- & Gefährdungsanalyse, pauschal) — ${euro(5000)}`,
+        ].join("\n"),
+      },
+      {
+        title: "🚘 Fahrzeuge – inkl. Security Driver",
+        color: 0x475569,
+        description: [
+          `**Klasse A – Limousine** · Stuttgart Majestic\n└ Diskret und komfortabel für bis zu 3 Fahrgäste — ${euro(3000)}`,
+          `**Klasse B – SUV**\n└ Mehr Platz und Präsenz für bis zu 4 Fahrgäste — ${euro(4000)}`,
+          `**Klasse C – Van**\n└ Für Gruppen oder Team und Klient gemeinsam — ${euro(5000)}`,
+          "",
+          "🛡️ *Jedes Fahrzeug ist zu 80 % gepanzert.*",
+        ].join("\n"),
+      },
+      {
+        title: "📦 Pakete",
+        color: 0x0d9488,
+        fields: [
+          { name: "🥉 Bronze", inline: true,
+            value: `1 Personenschützer\n1 Fahrzeug Klasse A\n**${euro(5000)}** / Std.` },
+          { name: "🥈 Silber", inline: true,
+            value: `Detail Leader\n2 Personenschützer\n1 Fahrzeug Klasse B\n**${euro(12000)}** / Std.` },
+          { name: "🥇 Gold", inline: true,
+            value: `Detail Leader\n3 Personenschützer\nTactical Medic\nKonvoi: Klasse A + B\n**${euro(22000)}** / Std.` },
+          { name: "🎪 Veranstaltungen & Sonderaufträge", value: "Individuelles Angebot – einfach anfragen." },
+        ],
+      },
+      {
+        title: "ℹ️ Hinweise",
+        color: 0x9ca3af,
+        description: [
+          "• Mindestbuchung: **1 Stunde**",
+          "• Kurzfristige Aufträge (unter 2 Stunden Vorlauf): **+25 %**",
+          "• Hochrisiko-Einsätze: **+50 %** (Einschätzung durch die Leitstelle)",
+          "• Bezahlung im Voraus",
+          "",
+          `💼 Buchung über ${"__AUFTRAG__"}`,
+        ].join("\n"),
+        footer: { text: MOTTO },
+      },
+    ],
+    allowed_mentions: { parse: [] },
+  };
+}
+
+// Kanal anlegen, falls er fehlt – übernimmt die Rechte der Kategorie
+async function kanalSichern(env, name, kategorieName, thema) {
+  const d = await serverDaten(env);
+  if (findeKanal(d, name, 0)) return;
+  const kat = findeKanal(d, kategorieName, 4);
+  await api(env, "POST", `/guilds/${env.GUILD_ID}/channels`, {
+    name, type: 0, topic: thema, parent_id: kat?.id,
+    permission_overwrites: kat?.permission_overwrites ?? [],
+  }, { grund: "Bot: Kanal angelegt" });
+  cacheLeeren();
+}
+
 // ---------------- Posten / Aktualisieren ----------------
 
 async function postenOderBearbeiten(env, kanalName, schluessel, inhalt) {
@@ -278,7 +358,12 @@ export async function infosAktualisieren(env) {
   const b = await postenOderBearbeiten(env, K.HIERARCHIE, "info:hierarchie", hierarchie(d));
   const c = await postenOderBearbeiten(env, K.BEWERBUNGSINFO, "info:bewerbungsregeln", bewerbungsregeln());
   const w = await postenOderBearbeiten(env, K.WILLKOMMEN, "info:willkommen", willkommen(d));
-  const zeilen = [w.text, a.text, b.text, c.text];
+  await kanalSichern(env, K.PREISE, KAT.KLIENTEN, "Preise für Personenschutz und Fahrzeuge");
+  const d2 = await serverDaten(env);
+  const auftrag = findeKanal(d2, K.AUFTRAGSANFRAGEN, 0);
+  const pl = JSON.parse(JSON.stringify(preisliste()).replace("__AUFTRAG__", auftrag ? `<#${auftrag.id}>` : K.AUFTRAGSANFRAGEN));
+  const p = await postenOderBearbeiten(env, K.PREISE, "info:preise", pl);
+  const zeilen = [w.text, a.text, b.text, c.text, p.text];
   if (c.neu) zeilen.push(await bewerbungsPanelNachUnten(env, c.kanalId));
   return zeilen.join("\n");
 }
