@@ -158,6 +158,7 @@ function bewerbungsregeln() {
           "• Funktionierendes **Mikrofon**",
           "• Aktiver Spieler auf **Berlin City RP**",
           "• Keine offenen schweren Sanktionen auf dem Server",
+          "• **Keine offenen Haftbefehle** oder sonstigen Fahndungen bei der Polizei (IC)",
         ].join("\n") },
         { name: "📝 Deine Bewerbung", value: [
           "• Beantworte alle Fragen **ehrlich und vollständig**.",
