@@ -187,6 +187,67 @@ function bewerbungsregeln() {
   };
 }
 
+
+// ---------------- Willkommen ----------------
+
+function willkommen(d) {
+  const k = (name) => {
+    const c = findeKanal(d, name, 0);
+    return c ? `<#${c.id}>` : `#${name}`;
+  };
+  return {
+    embeds: [
+      {
+        title: `🛡️ Willkommen bei ${NAME}`,
+        color: 0xd4af37,
+        description:
+          `*${MOTTO}*\n\n` +
+          "**Titan Personenschutz** ist die Personenschutz-Fraktion auf **Berlin City RP**. " +
+          "Wir sorgen für die Sicherheit von VIPs, Politikern, Geschäftsleuten und Veranstaltungen – " +
+          "professionell, diskret und immer einen Schritt voraus.\n\n" +
+          "Bei uns zählen **Disziplin, Teamgeist und ernsthaftes Roleplay**. " +
+          "Jeder fängt als Trainee an und arbeitet sich durch Ausbildung und Leistung nach oben.",
+      },
+      {
+        title: "🔰 Was wir machen",
+        color: 0x1d4ed8,
+        description: [
+          "🕴️ **Close Protection** – Begleitschutz für Klienten",
+          "🚘 **Security Driver** – Konvoifahrten und VIP-Fleet",
+          "🕵️ **Intelligence** – Aufklärung und Gefährdungsanalysen",
+          "🩺 **Tactical Medic** – Erstversorgung im Einsatz",
+          "📻 **Leitstelle** – Einsatzkoordination und Auftragsannahme",
+        ].join("\n"),
+      },
+      {
+        title: "🧭 Erste Schritte",
+        color: 0x0284c7,
+        description: [
+          `📜 Lies das ${k(K.REGELWERK)}`,
+          `🏛️ Wer wofür zuständig ist: ${k(K.HIERARCHIE)}`,
+          `📢 Neuigkeiten findest du in ${k(K.ANKUENDIGUNGEN)}`,
+        ].join("\n"),
+        fields: [
+          {
+            name: "📝 Du willst Teil von Titan werden?",
+            value: `Lies die Bewerbungsregeln und bewirb dich direkt in ${k(K.BEWERBUNGSINFO)}.`,
+          },
+          {
+            name: "💼 Du brauchst Personenschutz?",
+            value: `Stell deine Anfrage in ${k(K.AUFTRAGSANFRAGEN)} – unsere Leitstelle meldet sich bei dir.`,
+          },
+          {
+            name: "🎫 Fragen oder Probleme?",
+            value: "Öffne ein Ticket – das Management hilft dir gerne weiter.",
+          },
+        ],
+        footer: { text: `${NAME}  ·  Berlin City RP` },
+      },
+    ],
+    allowed_mentions: { parse: [] },
+  };
+}
+
 // ---------------- Posten / Aktualisieren ----------------
 
 async function postenOderBearbeiten(env, kanalName, schluessel, inhalt) {
@@ -216,7 +277,8 @@ export async function infosAktualisieren(env) {
   const a = await postenOderBearbeiten(env, K.REGELWERK, "info:regelwerk", regelwerk());
   const b = await postenOderBearbeiten(env, K.HIERARCHIE, "info:hierarchie", hierarchie(d));
   const c = await postenOderBearbeiten(env, K.BEWERBUNGSINFO, "info:bewerbungsregeln", bewerbungsregeln());
-  const zeilen = [a.text, b.text, c.text];
+  const w = await postenOderBearbeiten(env, K.WILLKOMMEN, "info:willkommen", willkommen(d));
+  const zeilen = [w.text, a.text, b.text, c.text];
   if (c.neu) zeilen.push(await bewerbungsPanelNachUnten(env, c.kanalId));
   return zeilen.join("\n");
 }
