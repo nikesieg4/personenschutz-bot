@@ -257,8 +257,8 @@ const PREIS_PERSONENSCHUETZER = 2500; // pro Person und 30 Minuten
 
 // Stark gepanzert (80 %) – deshalb deutlich teurer als ein Personenschützer
 const FAHRZEUGE = [
+  ["Stuttgart Majestic", "VIP-Panzerlimousine – unser Flaggschiff", 9000],
   ["BKM M3 G80", "Hochleistungs-Sportlimousine", 7500],
-  ["Stuttgart Majestic", "Luxus-Limousine", 6500],
   ["BKM M5", "Business-Sportlimousine", 5500],
 ];
 
