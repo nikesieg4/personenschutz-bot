@@ -253,7 +253,7 @@ function willkommen(d) {
 
 const euro = (n) => `${n.toLocaleString("de-DE")} €`;
 
-const PREIS_PERSONENSCHUETZER = 2500; // pro Person und Stunde
+const PREIS_PERSONENSCHUETZER = 2500; // pro Person und 30 Minuten
 
 const FAHRZEUGE = [
   ["Stuttgart Majestic", "Luxus-Limousine", 3000],
@@ -279,13 +279,13 @@ function preisliste() {
           "`1` Du buchst die gewünschte Anzahl an **Personenschützern**.\n" +
           "`2` Ab **3 Personenschützern** übernimmt einer davon als **Detail Leader** die Einsatzleitung – ohne Aufpreis.\n" +
           "`3` Optional buchst du ein **Fahrzeug** dazu. Einer deiner Personenschützer fährt dann als **Security Driver**.\n\n" +
-          "*Alle Preise gelten pro Stunde.*",
+          "*Alle Preise gelten pro **30 Minuten**.*",
       },
       {
         title: "👤 Personenschützer",
         color: 0x1d4ed8,
         description: [
-          `Pro Personenschützer: **${euro(PREIS_PERSONENSCHUETZER)}** / Std.`,
+          `Pro Personenschützer: **${euro(PREIS_PERSONENSCHUETZER)}** / 30 Min.`,
           "",
           ...teams,
           "*… größere Teams auf Anfrage*",
@@ -307,17 +307,18 @@ function preisliste() {
         color: 0x0d9488,
         description:
           `3 Personenschützer (inkl. Detail Leader) + ${beispielAuto[0]}\n` +
-          `${euro(3 * PREIS_PERSONENSCHUETZER)} + ${euro(beispielAuto[2])} = **${euro(beispiel)}** / Std.\n` +
+          `${euro(3 * PREIS_PERSONENSCHUETZER)} + ${euro(beispielAuto[2])} = **${euro(beispiel)}** / 30 Min.\n` +
+          `Bezahlung: **${euro(beispiel / 2)}** vorher · **${euro(beispiel / 2)}** nachher\n` +
           "└ einer fährt als Security Driver, einer leitet den Einsatz",
       },
       {
         title: "ℹ️ Hinweise",
         color: 0x9ca3af,
         description: [
-          "• Mindestbuchung: **1 Stunde**",
+          "• 💳 **Bezahlung: immer die Hälfte vorher, die Hälfte nachher** – bei allen Leistungen",
+          "• Mindestbuchung: **30 Minuten**",
           "• Kurzfristige Aufträge (unter 2 Stunden Vorlauf): **+25 %**",
           "• Hochrisiko-Einsätze: **+50 %** (Einschätzung durch die Leitstelle)",
-          "• Bezahlung im Voraus",
           "",
           `💼 Buchung über ${"__AUFTRAG__"}`,
         ].join("\n"),
