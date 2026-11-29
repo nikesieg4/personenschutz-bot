@@ -3,6 +3,7 @@
 import { api, serverDaten, findeKanal, rolleId } from "./discord.js";
 import { speicher } from "./speicher.js";
 import { K } from "./konfig.js";
+import { PANELS } from "./panels.js";
 
 const NAME = "Titan Personenschutz";
 const MOTTO = "Only the finest will truly succeed.";
@@ -142,12 +143,53 @@ function hierarchie(d) {
   };
 }
 
+
+// ---------------- Bewerbungsregeln ----------------
+
+function bewerbungsregeln() {
+  return {
+    embeds: [{
+      title: `📋 Bewerbungsregeln – ${NAME}`,
+      color: 0x0284c7,
+      description: "Bevor du dich bewirbst, lies dir diese Regeln bitte vollständig durch.",
+      fields: [
+        { name: "✅ Voraussetzungen", value: [
+          "• Mindestens **16 Jahre** alt",
+          "• Funktionierendes **Mikrofon**",
+          "• Aktiver Spieler auf **Berlin City RP**",
+          "• **Keine** Mitgliedschaft in einer anderen Fraktion",
+          "• Keine offenen schweren Sanktionen auf dem Server",
+        ].join("\n") },
+        { name: "📝 Deine Bewerbung", value: [
+          "• Beantworte alle Fragen **ehrlich und vollständig**.",
+          "• Schreib in **eigenen Worten** – kopierte oder KI-Texte werden abgelehnt.",
+          "• Achte auf Rechtschreibung und einen ordentlichen Ausdruck.",
+          "• Pro Person ist nur **eine offene Bewerbung** möglich.",
+        ].join("\n") },
+        { name: "⏳ Ablauf", value: [
+          "`1` Formular über den Button unten ausfüllen",
+          "`2` Es öffnet sich ein privater Kanal für dich",
+          "`3` Die Personalabteilung prüft deine Bewerbung (in der Regel innerhalb von **72 Stunden**)",
+          "`4` Bewerbungsgespräch im Sprachkanal",
+          "`5` Bei Erfolg: Aufnahme als **Trainee** und Start der Ausbildung",
+        ].join("\n") },
+        { name: "🚫 Bitte nicht", value: [
+          "• Teammitglieder per DM nach dem Stand fragen – nutze deinen Bewerbungskanal.",
+          "• Mehrfach oder unter anderem Namen bewerben.",
+          "• Nach einer Ablehnung vor Ablauf von **7 Tagen** erneut bewerben.",
+        ].join("\n") },
+      ],
+      footer: { text: MOTTO },
+    }],
+  };
+}
+
 // ---------------- Posten / Aktualisieren ----------------
 
 async function postenOderBearbeiten(env, kanalName, schluessel, inhalt) {
   const d = await serverDaten(env);
   const kanal = findeKanal(d, kanalName, 0);
-  if (!kanal) return `⚠️ Kanal ${kanalName} nicht gefunden`;
+  if (!kanal) return { text: `⚠️ Kanal ${kanalName} nicht gefunden` };
   const sp = speicher(env);
   const gespeichert = await sp.wert(schluessel);
   if (gespeichert) {
@@ -155,7 +197,7 @@ async function postenOderBearbeiten(env, kanalName, schluessel, inhalt) {
     if (kanalId === kanal.id) {
       try {
         await api(env, "PATCH", `/channels/${kanalId}/messages/${nachrichtId}`, inhalt);
-        return `✏️ ${kanalName} aktualisiert`;
+        return { text: `✏️ ${kanalName} aktualisiert`, kanalId, neu: false };
       } catch (e) {
         if (e.status !== 404) throw e; // Nachricht gelöscht → neu posten
       }
@@ -163,12 +205,27 @@ async function postenOderBearbeiten(env, kanalName, schluessel, inhalt) {
   }
   const n = await api(env, "POST", `/channels/${kanal.id}/messages`, { ...inhalt, allowed_mentions: { parse: [] } });
   await sp.setzeWert(schluessel, `${kanal.id}:${n.id}`);
-  return `✅ ${kanalName} gepostet`;
+  return { text: `✅ ${kanalName} gepostet`, kanalId: kanal.id, neu: true };
 }
 
 export async function infosAktualisieren(env) {
   const d = await serverDaten(env);
   const a = await postenOderBearbeiten(env, K.REGELWERK, "info:regelwerk", regelwerk());
   const b = await postenOderBearbeiten(env, K.HIERARCHIE, "info:hierarchie", hierarchie(d));
-  return `${a}\n${b}`;
+  const c = await postenOderBearbeiten(env, K.BEWERBUNGSINFO, "info:bewerbungsregeln", bewerbungsregeln());
+  const zeilen = [a.text, b.text, c.text];
+  if (c.neu) zeilen.push(await bewerbungsPanelNachUnten(env, c.kanalId));
+  return zeilen.join("\n");
+}
+
+// Das Bewerbungs-Panel soll unter den Regeln stehen: altes Panel löschen, neues posten
+async function bewerbungsPanelNachUnten(env, kanalId) {
+  const nachrichten = await api(env, "GET", `/channels/${kanalId}/messages?limit=50`);
+  const alte = nachrichten.filter(
+    (m) => m.author.id === env.DISCORD_APP_ID &&
+      (m.components ?? []).some((z) => z.components?.some((k) => k.custom_id === "bew:start")),
+  );
+  for (const m of alte) await api(env, "DELETE", `/channels/${kanalId}/messages/${m.id}`);
+  await api(env, "POST", `/channels/${kanalId}/messages`, PANELS.bewerbung);
+  return alte.length ? "↕️ Bewerbungs-Panel unter die Regeln verschoben" : "✅ Bewerbungs-Panel gepostet";
 }

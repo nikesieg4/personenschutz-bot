@@ -1,5 +1,6 @@
 // Personenschutz-Bot – läuft komplett als Cloudflare Worker über Discord-Interaktionen (HTTP)
-import { api, pruefeSignatur, knopf, reihe } from "./discord.js";
+import { api, pruefeSignatur } from "./discord.js";
+import { PANELS } from "./panels.js";
 import { json, nachricht, imHintergrund, fehlerText } from "./antwort.js";
 import { speicher, Speicher } from "./speicher.js";
 import { kanalSchliessen, personHinzufuegen } from "./kanaele.js";
@@ -11,46 +12,9 @@ import { auftragFormular, auftragEinreichen, auftragUebernehmen } from "./auftra
 import { abmelden, zurueckmelden, abmeldungenPruefen } from "./abmeldung.js";
 import { berichtFormular, berichtEinreichen } from "./bericht.js";
 import { infosAktualisieren } from "./infos.js";
-import { BEFEHLE, BEFEHLE_VERSION, TICKET_ARTEN, FARBE } from "./konfig.js";
+import { BEFEHLE, BEFEHLE_VERSION } from "./konfig.js";
 
 export { Speicher };
-
-const PANELS = {
-  bewerbung: {
-    embeds: [{
-      title: "📝 Bewerbung",
-      color: FARBE.GOLD,
-      description:
-        "Du möchtest Teil unseres Personenschutz-Teams werden?\n\n" +
-        "Klicke auf **Jetzt bewerben** und fülle das Formular aus. Danach öffnet sich ein privater Kanal, " +
-        "in dem sich die Personalabteilung bei dir meldet.\n\n" +
-        "**Bitte beachte:**\n• Lies vorher das Regelwerk.\n• Pro Person ist nur eine offene Bewerbung möglich.",
-    }],
-    components: [reihe(knopf("bew:start", "Jetzt bewerben", "📝", 1))],
-  },
-  ticket: {
-    embeds: [{
-      title: "🎫 Support & Tickets",
-      color: FARBE.GOLD,
-      description:
-        "Du hast ein Anliegen an das Management? Wähle die passende Art aus. " +
-        "Es öffnet sich ein privater Kanal nur für dich und das Management.",
-    }],
-    components: [reihe(
-      ...Object.entries(TICKET_ARTEN).map(([id, a], n) => knopf(`tic:${id}`, a.name, a.emoji, n === 0 ? 1 : 2)),
-    )],
-  },
-  auftrag: {
-    embeds: [{
-      title: "💼 Personenschutz anfragen",
-      color: FARBE.GOLD,
-      description:
-        "Sie benötigen Schutz für sich, eine Veranstaltung oder einen Transport?\n\n" +
-        "Klicken Sie auf **Anfrage stellen**. Unsere Leitstelle meldet sich umgehend bei Ihnen.",
-    }],
-    components: [reihe(knopf("auf:start", "Anfrage stellen", "💼", 3))],
-  },
-};
 
 async function befehleRegistrieren(env, erzwingen = false) {
   const sp = speicher(env);
