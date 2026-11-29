@@ -313,6 +313,16 @@ function preisliste() {
           "└ einer fährt als Security Driver, einer leitet den Einsatz",
       },
       {
+        title: "🎪 Veranstaltungen",
+        color: 0xe11d48,
+        description:
+          "Bei Veranstaltungen können zusätzlich Spezialkräfte eingesetzt werden:\n\n" +
+          "🩺 **Tactical Medic** – medizinische Erstversorgung vor Ort\n" +
+          "🕵️ **Intelligence Analyst** – Gefährdungsanalyse und Aufklärung\n\n" +
+          "Ob sie benötigt werden, entscheidet das **Titan-Management** oder die **Leitstelle**. " +
+          "Sie sind ausschließlich bei Veranstaltungen verfügbar und werden im individuellen Angebot berücksichtigt.",
+      },
+      {
         title: "ℹ️ Hinweise",
         color: 0x9ca3af,
         description: [
