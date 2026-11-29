@@ -14,6 +14,7 @@ export const R = {
   LEITSTELLE: "Leitstelle",
   BEURLAUBT: "Beurlaubt",
   MITARBEITER: "Mitarbeiter",
+  FRAKTIONSMANAGEMENT: "Fraktionsmanagement",
 };
 
 export const MANAGEMENT = [R.CEO, R.COO, R.CFO, R.CISO, R.HOP, R.HOT];

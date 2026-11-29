@@ -12,6 +12,7 @@ import { auftragFormular, auftragEinreichen, auftragUebernehmen } from "./auftra
 import { abmelden, zurueckmelden, abmeldungenPruefen } from "./abmeldung.js";
 import { berichtFormular, berichtEinreichen } from "./bericht.js";
 import { infosAktualisieren } from "./infos.js";
+import { fraktionsmanagementEinrichten } from "./fraktionsmanagement.js";
 import { BEFEHLE, BEFEHLE_VERSION } from "./konfig.js";
 
 export { Speicher };
@@ -95,6 +96,16 @@ export default {
       return interaktion(request, env, ctx);
 
     // Interner Aufruf (nur mit geheimem Schlüssel), z. B. nach Textänderungen
+    if (url.pathname === "/intern/fraktionsmanagement" && request.method === "POST") {
+      if (!env.INTERN_KEY || request.headers.get("X-Schluessel") !== env.INTERN_KEY)
+        return new Response("Verboten", { status: 403 });
+      try {
+        return Response.json(await fraktionsmanagementEinrichten(env, Number(url.searchParams.get("ab") ?? 0)));
+      } catch (e) {
+        return new Response(e.message, { status: 500 });
+      }
+    }
+
     if (url.pathname === "/intern/infos" && request.method === "POST") {
       if (!env.INTERN_KEY || request.headers.get("X-Schluessel") !== env.INTERN_KEY)
         return new Response("Verboten", { status: 403 });

@@ -1,4 +1,5 @@
 // Hilfsfunktionen für die Discord-API
+import { R } from "./konfig.js";
 
 const API = "https://discord.com/api/v10";
 
@@ -124,6 +125,17 @@ export function anzeigeName(member) {
   return member.nick || member.user.global_name || member.user.username;
 }
 
+// Fraktionsmanagement: darf alles sehen, in privaten Bereichen aber nicht schreiben
+export const NUR_LESEN = {
+  allow: String(RECHT.ANSEHEN | RECHT.VERLAUF),
+  deny: String(RECHT.SCHREIBEN | (1n << 38n) | (1n << 35n) | (1n << 36n) | (1n << 20n)), // Schreiben, Threads, Verbinden
+};
+
+export function beobachter(d) {
+  const id = rolleId(d, R.FRAKTIONSMANAGEMENT);
+  return id ? [{ id, type: 0, ...NUR_LESEN }] : [];
+}
+
 // Kategorie suchen oder mit privaten Rechten (nur Team) anlegen
 export async function kategorieSichern(env, name, teamRollen) {
   const d = await serverDaten(env);
@@ -135,6 +147,7 @@ export async function kategorieSichern(env, name, teamRollen) {
     permission_overwrites: [
       { id: env.GUILD_ID, type: 0, deny: String(RECHT.ANSEHEN), allow: "0" },
       ...rollenIds(d, teamRollen).map((id) => ({ id, type: 0, allow: VOLLZUGRIFF, deny: "0" })),
+      ...beobachter(d),
     ],
   }, { grund: "Bot: Kategorie angelegt" });
   cacheLeeren();
@@ -153,6 +166,7 @@ export async function privatenKanalAnlegen(env, { name, kategorieId, nutzerId, t
       { id: env.GUILD_ID, type: 0, deny: String(RECHT.ANSEHEN), allow: "0" },
       { id: nutzerId, type: 1, allow: VOLLZUGRIFF, deny: "0" },
       ...rollenIds(d, teamRollen).map((id) => ({ id, type: 0, allow: VOLLZUGRIFF, deny: "0" })),
+      ...beobachter(d),
     ],
   }, { grund: "Bot: privater Kanal" });
 }
