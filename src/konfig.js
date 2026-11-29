@@ -24,6 +24,8 @@ export const ROLLEN_BEI_ANNAHME = [R.TRN, R.MITARBEITER];
 
 export const K = {
   ABMELDUNGEN: "🏖️・abmeldungen",
+  REGELWERK: "📜・regelwerk",
+  HIERARCHIE: "🏛️・hierarchie",
   BERICHTE: "📄・einsatzberichte",
   LEITSTELLE: "📞・leitstelle",
   ARCHIV: "📁・archiv",
@@ -52,7 +54,7 @@ export const FARBE = {
 
 // Bei jeder Änderung an BEFEHLE die Version erhöhen – dann registriert
 // der Bot die Slash-Befehle beim nächsten Cron-Lauf automatisch neu.
-export const BEFEHLE_VERSION = 1;
+export const BEFEHLE_VERSION = 2;
 
 export const BEFEHLE = [
   {
@@ -78,6 +80,11 @@ export const BEFEHLE = [
       { type: 3, name: "grund", description: "Grund der Abmeldung", required: true, max_length: 200 },
       { type: 3, name: "von", description: "Erster Tag (Standard: heute)", required: false, max_length: 10 },
     ],
+  },
+  {
+    name: "infos-aktualisieren",
+    description: "Postet oder aktualisiert Regelwerk und Hierarchie",
+    default_member_permissions: "8",
   },
   { name: "zurueckmelden", description: "Beendet deine Abmeldung vorzeitig" },
   { name: "einsatzbericht", description: "Einsatzbericht schreiben" },

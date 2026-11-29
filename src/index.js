@@ -10,6 +10,7 @@ import { ticketFormular, ticketErstellen } from "./ticket.js";
 import { auftragFormular, auftragEinreichen, auftragUebernehmen } from "./auftrag.js";
 import { abmelden, zurueckmelden, abmeldungenPruefen } from "./abmeldung.js";
 import { berichtFormular, berichtEinreichen } from "./bericht.js";
+import { infosAktualisieren } from "./infos.js";
 import { BEFEHLE, BEFEHLE_VERSION, TICKET_ARTEN, FARBE } from "./konfig.js";
 
 export { Speicher };
@@ -67,6 +68,8 @@ async function befehl(i, env, ctx) {
         await api(env, "POST", `/channels/${i.channel_id}/messages`, PANELS[typ]);
         return "✅ Panel erstellt.";
       });
+    case "infos-aktualisieren":
+      return imHintergrund(ctx, env, i, () => infosAktualisieren(env));
     case "abmelden":
       return imHintergrund(ctx, env, i, () => abmelden(env, i));
     case "zurueckmelden":
@@ -126,6 +129,17 @@ export default {
     const url = new URL(request.url);
     if (request.method === "POST" && (url.pathname === "/" || url.pathname === "/interactions"))
       return interaktion(request, env, ctx);
+
+    // Interner Aufruf (nur mit geheimem Schlüssel), z. B. nach Textänderungen
+    if (url.pathname === "/intern/infos" && request.method === "POST") {
+      if (!env.INTERN_KEY || request.headers.get("X-Schluessel") !== env.INTERN_KEY)
+        return new Response("Verboten", { status: 403 });
+      try {
+        return new Response(await infosAktualisieren(env));
+      } catch (e) {
+        return new Response(e.message, { status: 500 });
+      }
+    }
 
     if (url.pathname === "/registrieren") {
       if (!env.DISCORD_TOKEN || !env.GUILD_ID)

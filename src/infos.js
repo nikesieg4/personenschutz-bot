@@ -1,0 +1,174 @@
+// Regelwerk und Hierarchie: werden in ihre Kanäle gepostet und bei
+// erneutem Aufruf bearbeitet statt doppelt gepostet.
+import { api, serverDaten, findeKanal, rolleId } from "./discord.js";
+import { speicher } from "./speicher.js";
+import { K } from "./konfig.js";
+
+const NAME = "Titan Personenschutz";
+const MOTTO = "Only the finest will truly succeed.";
+
+// ---------------- Regelwerk ----------------
+// Gesamtlänge aller Texte muss unter 6000 Zeichen bleiben (Discord-Grenze pro Nachricht).
+
+const REGELN = [
+  ["§1 Grundsätze", [
+    "Respektvoller Umgang – intern wie extern, IC wie OOC.",
+    "Dein Verhalten repräsentiert ganz Titan. Professionalität steht an erster Stelle.",
+    "Anweisungen von Vorgesetzten werden befolgt. Kritik ist erwünscht – sachlich und intern.",
+    "Diskriminierung, Beleidigungen und Mobbing führen zum sofortigen Ausschluss.",
+  ]],
+  ["§2 Auftreten im Dienst", [
+    "Im Dienst wird die vorgeschriebene Dienstkleidung getragen.",
+    "Personenschützer handeln ruhig, diskret und unauffällig.",
+    "Der Schutz des Klienten hat immer oberste Priorität.",
+    "Kein Dienst unter Einfluss von Alkohol oder Drogen (IC).",
+  ]],
+  ["§3 Einsätze", [
+    "Einsätze werden von der Leitstelle oder einem Detail Leader zugeteilt.",
+    "Im Einsatz hat der Detail Leader die Führung.",
+    "Nach jedem Einsatz wird ein Bericht geschrieben – mit `/einsatzbericht`.",
+    "Eigenmächtige Aufträge ohne Freigabe sind untersagt.",
+  ]],
+  ["§4 Funk & Verschwiegenheit", [
+    "Im Einsatz wird nur der zugewiesene Funkkanal genutzt – kurz, klar, sachlich.",
+    "Informationen über Klienten, Routen und Einsätze bleiben intern – IC wie OOC.",
+    "Interne Kanäle, Screenshots und Dokumente werden nicht weitergegeben.",
+  ]],
+  ["§5 Ausrüstung, Waffen & Fahrzeuge", [
+    "Waffen werden nur zur Abwehr einer konkreten Gefahr eingesetzt.",
+    "Ausgabe und Rückgabe aus der Waffenkammer werden dokumentiert.",
+    "Dienstfahrzeuge nur mit Freigabe, die VIP-Fleet nur mit Fuhrpark-Freigabe.",
+    "Schäden werden sofort dem Fuhrpark-Management gemeldet.",
+  ]],
+  ["§6 Aktivität & Abmeldungen", [
+    "Wer länger als 3 Tage verhindert ist, meldet sich mit `/abmelden` ab.",
+    "Unentschuldigte Inaktivität von mehr als 14 Tagen kann zur Entlassung führen.",
+    "Ein Austritt wird der Personalabteilung per Ticket mitgeteilt.",
+  ]],
+  ["§7 Sanktionen", [
+    "Verstöße werden je nach Schwere geahndet: **Ermahnung → Verwarnung → Degradierung → Ausschluss**.",
+    "Schwere Verstöße können direkt zum Ausschluss führen.",
+    "Über Sanktionen entscheidet das Management.",
+  ]],
+];
+
+function regelwerk() {
+  const heute = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", dateStyle: "medium" }).format(new Date());
+  return {
+    embeds: [
+      {
+        title: `📜 Regelwerk – ${NAME}`,
+        color: 0xd4af37,
+        description:
+          "Mit deinem Beitritt zu Titan akzeptierst du dieses Regelwerk.\n" +
+          "Es gilt **zusätzlich** zum Regelwerk von Berlin City RP – bei Widersprüchen hat das Serverregelwerk Vorrang.\n" +
+          "*Unwissenheit schützt nicht vor Konsequenzen.*",
+      },
+      {
+        color: 0x1d4ed8,
+        fields: REGELN.map(([titel, punkte]) => ({
+          name: titel,
+          value: punkte.map((p, i) => `\`${titel.split(" ")[0].slice(1)}.${i + 1}\` ${p}`).join("\n"),
+        })),
+        footer: { text: `${MOTTO}  ·  Stand: ${heute}` },
+      },
+    ],
+  };
+}
+
+// ---------------- Hierarchie ----------------
+
+const HIERARCHIE = [
+  ["👑 Executive Board", 0xd4af37, [
+    ["[CEO] Chief Executive Officer", "Gesamtleitung von Titan, letzte Entscheidungsinstanz"],
+    ["[COO] Chief Operational Officer", "Leitung des operativen Tagesgeschäfts"],
+    ["[CFO] Chief Financial Officer", "Finanzen, Tresor und Gehälter"],
+    ["[CISO] Chief Informational Security Officer", "Informationssicherheit und Intelligence"],
+  ]],
+  ["🎖️ Management", 0x991b1b, [
+    ["[HOP] Head of Operations", "Leitung aller Einsätze und der Einsatzplanung"],
+    ["[HOT] Head of Training", "Leitung der Ausbildung und Prüfungen"],
+  ]],
+  ["🛡️ Operative Einheit", 0x1d4ed8, [
+    ["[DT] Detail Leader", "Führt ein Schutzteam im Einsatz"],
+    ["[SPO] Senior Protection Officer", "Erfahrener Personenschützer, Vertretung des Detail Leaders"],
+    ["[CPO] Close Protection Officer", "Personenschützer im aktiven Dienst"],
+    ["[TRN] Trainee", "Neues Mitglied in der Ausbildung"],
+  ]],
+  ["🎯 Spezialisierung", 0x0d9488, [
+    ["[DRV] Security Driver", "Konvoi- und Schutzfahrten"],
+    ["[INT] Intelligence Analyst", "Aufklärung und Gefährdungsanalysen"],
+    ["[MED] Tactical Medic", "Medizinische Erstversorgung im Einsatz"],
+  ]],
+  ["🏢 Abteilungen", 0x0284c7, [
+    ["Personalabteilung", "Bewerbungen, Einstellungen und Personalakten"],
+    ["Ausbilder", "Schulungen und Prüfungen"],
+    ["Leitstelle", "Einsatzkoordination und Auftragsannahme"],
+    ["Fuhrpark-Management", "Fahrzeuge, Wartung und Freigaben"],
+  ]],
+  ["🔑 Zugänge & Schlüssel", 0x854d0e, [
+    ["Tresor-Zugang", "Zugriff auf Tresor und Finanzen"],
+    ["Waffenkammer-Zugang", "Ausgabe und Rücknahme von Ausrüstung"],
+    ["Fuhrpark-Freigabe", "Darf Fahrzeuge der VIP-Fleet führen"],
+    ["HQ-Zugang", "Schlüssel für das Hauptquartier"],
+  ]],
+  ["📌 Status & Externe", 0x9ca3af, [
+    ["On-Duty", "Aktuell im Dienst"],
+    ["Beurlaubt", "Abgemeldet – wird über `/abmelden` automatisch vergeben"],
+    ["Klient", "Kunde von Titan Personenschutz"],
+  ]],
+];
+
+function hierarchie(d) {
+  const zeile = ([name, text]) => {
+    const id = rolleId(d, name);
+    return `${id ? `<@&${id}>` : `**${name}**`}\n└ ${text}`;
+  };
+  return {
+    embeds: [
+      {
+        title: `🏛️ Hierarchie – ${NAME}`,
+        color: 0xd4af37,
+        description: "Von oben nach unten: Wer bei Titan wofür zuständig ist.",
+      },
+      ...HIERARCHIE.map(([titel, farbe, rollen], n) => ({
+        title: titel,
+        color: farbe,
+        description: rollen.map(zeile).join("\n"),
+        ...(n === HIERARCHIE.length - 1 ? { footer: { text: MOTTO } } : {}),
+      })),
+    ],
+    allowed_mentions: { parse: [] },
+  };
+}
+
+// ---------------- Posten / Aktualisieren ----------------
+
+async function postenOderBearbeiten(env, kanalName, schluessel, inhalt) {
+  const d = await serverDaten(env);
+  const kanal = findeKanal(d, kanalName, 0);
+  if (!kanal) return `⚠️ Kanal ${kanalName} nicht gefunden`;
+  const sp = speicher(env);
+  const gespeichert = await sp.wert(schluessel);
+  if (gespeichert) {
+    const [kanalId, nachrichtId] = gespeichert.split(":");
+    if (kanalId === kanal.id) {
+      try {
+        await api(env, "PATCH", `/channels/${kanalId}/messages/${nachrichtId}`, inhalt);
+        return `✏️ ${kanalName} aktualisiert`;
+      } catch (e) {
+        if (e.status !== 404) throw e; // Nachricht gelöscht → neu posten
+      }
+    }
+  }
+  const n = await api(env, "POST", `/channels/${kanal.id}/messages`, { ...inhalt, allowed_mentions: { parse: [] } });
+  await sp.setzeWert(schluessel, `${kanal.id}:${n.id}`);
+  return `✅ ${kanalName} gepostet`;
+}
+
+export async function infosAktualisieren(env) {
+  const d = await serverDaten(env);
+  const a = await postenOderBearbeiten(env, K.REGELWERK, "info:regelwerk", regelwerk());
+  const b = await postenOderBearbeiten(env, K.HIERARCHIE, "info:hierarchie", hierarchie(d));
+  return `${a}\n${b}`;
+}
