@@ -41,12 +41,18 @@ const REGELN = [
     "Dienstfahrzeuge nur mit Freigabe, die VIP-Fleet nur mit Fuhrpark-Freigabe.",
     "Schäden werden sofort dem Fuhrpark-Management gemeldet.",
   ]],
-  ["§6 Aktivität & Abmeldungen", [
+  ["§6 Basis & Objektschutz", [
+    "Die Titan-Basis wird nur mit **HQ-Zugang** oder in Begleitung betreten.",
+    "Die Torwache kontrolliert alle Besucher und trägt sie im Wachbuch ein.",
+    "Unbefugte werden angesprochen, des Geländes verwiesen und der Leitstelle gemeldet.",
+    "Beim Objektschutz für Klienten gelten deren Hausregeln – sofern sie nicht gegen Gesetze verstoßen.",
+  ]],
+  ["§7 Aktivität & Abmeldungen", [
     "Wer länger als 3 Tage verhindert ist, meldet sich mit `/abmelden` ab.",
     "Unentschuldigte Inaktivität von mehr als 14 Tagen kann zur Entlassung führen.",
     "Ein Austritt wird der Personalabteilung per Ticket mitgeteilt.",
   ]],
-  ["§7 Sanktionen", [
+  ["§8 Sanktionen", [
     "Verstöße werden je nach Schwere geahndet: **Ermahnung → Verwarnung → Degradierung → Ausschluss**.",
     "Schwere Verstöße können direkt zum Ausschluss führen.",
     "Über Sanktionen entscheidet das Management.",
@@ -313,6 +319,18 @@ function preisliste() {
           "└ einer fährt als Security Driver, einer leitet den Einsatz",
       },
       {
+        title: "🏠 Objektschutz – Grundstücke, Firmen & Basen",
+        color: 0x1e3a8a,
+        description: [
+          "Wir bewachen Ihr Grundstück, Ihre Firma oder die Basis Ihrer Fraktion.",
+          "",
+          `🧍 **Wachposten** (Tor, Eingang oder Streife) — ${euro(PREIS_PERSONENSCHUETZER)} / 30 Min. pro Person`,
+          "🎖️ Ab **3 Wachposten** übernimmt einer als **Detail Leader** die Leitung – ohne Aufpreis.",
+          `🔍 **Sicherheitsbegehung** – Schwachstellen-Check Ihres Objekts (einmalig) — ${euro(5000)}`,
+          "🌙 **Langzeit- & Nachtbewachung** — auf Anfrage",
+        ].join("\n"),
+      },
+      {
         title: "🎪 Veranstaltungen",
         color: 0xe11d48,
         description:
@@ -352,6 +370,47 @@ async function kanalSichern(env, name, kategorieName, thema) {
   cacheLeeren();
 }
 
+// ---------------- Basis-Wache ----------------
+
+function basisWache() {
+  return {
+    embeds: [{
+      title: "🏰 Basis-Wache – Titan HQ",
+      color: 0x1e3a8a,
+      description:
+        "Hier wird alles rund um den Schutz **unserer eigenen Basis** organisiert.\n\n" +
+        "**Wofür dieser Kanal da ist:**\n" +
+        "• 📋 Wachplan – wer wann Torwache oder Streife übernimmt\n" +
+        "• 🚨 Vorfälle – Unbefugte, Einbruchsversuche, verdächtige Fahrzeuge\n" +
+        "• 📝 Wachbuch – Besucher mit Name, Uhrzeit und Grund\n\n" +
+        "**Ablauf bei einem Vorfall:**\n" +
+        "`1` Person ansprechen und Zutritt verweigern\n" +
+        "`2` Leitstelle informieren\n" +
+        "`3` Bei Gefahr Verstärkung anfordern\n" +
+        "`4` Danach Vorfall hier dokumentieren",
+      footer: { text: "Aufträge zum Schutz fremder Grundstücke laufen über die Leitstelle." },
+    }],
+  };
+}
+
+// Bestehende Panels des Bots auf den aktuellen Stand bringen (Texte und Knöpfe)
+async function panelsAktualisieren(env) {
+  const d = await serverDaten(env);
+  const kanal = findeKanal(d, K.AUFTRAGSANFRAGEN, 0);
+  if (!kanal) return "⚠️ Auftrags-Panel: Kanal nicht gefunden";
+  const nachrichten = await api(env, "GET", `/channels/${kanal.id}/messages?limit=50`);
+  const panel = nachrichten.find(
+    (m) => m.author.id === env.DISCORD_APP_ID &&
+      (m.components ?? []).some((z) => z.components?.some((k) => k.custom_id === "auf:start")),
+  );
+  if (!panel) {
+    await api(env, "POST", `/channels/${kanal.id}/messages`, PANELS.auftrag);
+    return "✅ Auftrags-Panel gepostet";
+  }
+  await api(env, "PATCH", `/channels/${kanal.id}/messages/${panel.id}`, PANELS.auftrag);
+  return "✏️ Auftrags-Panel aktualisiert";
+}
+
 // ---------------- Posten / Aktualisieren ----------------
 
 async function postenOderBearbeiten(env, kanalName, schluessel, inhalt) {
@@ -387,7 +446,11 @@ export async function infosAktualisieren(env) {
   const auftrag = findeKanal(d2, K.AUFTRAGSANFRAGEN, 0);
   const pl = JSON.parse(JSON.stringify(preisliste()).replace("__AUFTRAG__", auftrag ? `<#${auftrag.id}>` : K.AUFTRAGSANFRAGEN));
   const p = await postenOderBearbeiten(env, K.PREISE, "info:preise", pl);
-  const zeilen = [w.text, a.text, b.text, c.text, p.text];
+  await kanalSichern(env, K.BASIS, KAT.OPERATIV, "Wachplan, Vorfälle und Wachbuch der Titan-Basis");
+  await kanalSichern(env, K.OBJEKTSCHUTZ, KAT.OPERATIV, "Laufende Objektschutz-Aufträge für Klienten");
+  const bw = await postenOderBearbeiten(env, K.BASIS, "info:basis", basisWache());
+  const pa = await panelsAktualisieren(env);
+  const zeilen = [w.text, a.text, b.text, c.text, p.text, bw.text, pa];
   if (c.neu) zeilen.push(await bewerbungsPanelNachUnten(env, c.kanalId));
   return zeilen.join("\n");
 }

@@ -29,12 +29,16 @@ export const PANELS = {
   },
   auftrag: {
     embeds: [{
-      title: "💼 Personenschutz anfragen",
+      title: "💼 Schutz anfragen",
       color: FARBE.GOLD,
       description:
-        "Sie benötigen Schutz für sich, eine Veranstaltung oder einen Transport?\n\n" +
-        "Klicken Sie auf **Anfrage stellen**. Unsere Leitstelle meldet sich umgehend bei Ihnen.",
+        "**🛡️ Personenschutz** – Schutz für Sie, Ihre Veranstaltung oder Ihren Transport.\n" +
+        "**🏠 Objektschutz** – Bewachung Ihres Grundstücks, Ihrer Firma oder Ihrer Basis.\n\n" +
+        "Wählen Sie die passende Anfrage. Unsere Leitstelle meldet sich umgehend bei Ihnen.",
     }],
-    components: [reihe(knopf("auf:start", "Anfrage stellen", "💼", 3))],
+    components: [reihe(
+      knopf("auf:start", "Personenschutz anfragen", "🛡️", 3),
+      knopf("obj:start", "Objektschutz anfragen", "🏠", 1),
+    )],
   },
 };

@@ -8,7 +8,7 @@ import {
   bewerbungFormular, bewerbungEinreichen, bewerbungAnnehmen, ablehnenFormular, bewerbungAblehnen,
 } from "./bewerbung.js";
 import { ticketFormular, ticketErstellen } from "./ticket.js";
-import { auftragFormular, auftragEinreichen, auftragUebernehmen } from "./auftrag.js";
+import { auftragFormular, auftragEinreichen, auftragUebernehmen, objektFormular, objektEinreichen } from "./auftrag.js";
 import { abmelden, zurueckmelden, abmeldungenPruefen } from "./abmeldung.js";
 import { berichtFormular, berichtEinreichen } from "./bericht.js";
 import { infosAktualisieren } from "./infos.js";
@@ -55,6 +55,7 @@ async function knopfGedrueckt(i, env, ctx) {
   if (id === "bew:nein") return ablehnenFormular(env, i);
   if (bereich === "tic") return ticketFormular(aktion);
   if (id === "auf:start") return auftragFormular();
+  if (id === "obj:start") return objektFormular();
   if (id === "auf:nehmen") return auftragUebernehmen(env, ctx, i, extra);
   if (id === "kanal:zu") return imHintergrund(ctx, env, i, () => kanalSchliessen(env, i));
   return nachricht("Dieser Knopf ist nicht mehr aktiv.");
@@ -65,6 +66,7 @@ async function formularAbgeschickt(i, env, ctx) {
   if (bereich === "bew" && aktion === "modal") return imHintergrund(ctx, env, i, () => bewerbungEinreichen(env, i));
   if (bereich === "bew" && aktion === "grund") return imHintergrund(ctx, env, i, () => bewerbungAblehnen(env, i, extra));
   if (bereich === "ticm") return imHintergrund(ctx, env, i, () => ticketErstellen(env, i, aktion));
+  if (bereich === "obj") return imHintergrund(ctx, env, i, () => objektEinreichen(env, i));
   if (bereich === "auf") return imHintergrund(ctx, env, i, () => auftragEinreichen(env, i));
   if (bereich === "ber") return imHintergrund(ctx, env, i, () => berichtEinreichen(env, i));
   return nachricht("Unbekanntes Formular.");

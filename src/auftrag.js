@@ -47,6 +47,49 @@ export async function auftragEinreichen(env, i) {
   return "✅ Deine Anfrage wurde an die Leitstelle weitergeleitet. Wir melden uns bei dir.";
 }
 
+// ---- Objektschutz (Grundstücke, Firmen, Basen) ----
+
+export function objektFormular() {
+  return formular("obj:modal", "Objektschutz anfragen", [
+    textfeld("auftraggeber", "Auftraggeber (Name / Firma / Fraktion)", { max: 80 }),
+    textfeld("objekt", "Objekt / Adresse", { max: 150, platzhalter: "z. B. Villa am Wannsee, Lagerhalle Nord" }),
+    textfeld("zeit", "Zeitraum", { max: 100, platzhalter: "z. B. Samstag 18–22 Uhr" }),
+    textfeld("umfang", "Anzahl Wachposten und Gefährdung", { max: 200 }),
+    textfeld("details", "Weitere Details (Zugänge, Besonderheiten)", { lang: true, pflicht: false, max: 1000 }),
+  ]);
+}
+
+export async function objektEinreichen(env, i) {
+  const w = formularWerte(i);
+  const d = await serverDaten(env);
+  const kanal = findeKanal(d, K.LEITSTELLE, 0);
+  if (!kanal) return `Der Kanal ${K.LEITSTELLE} wurde nicht gefunden. Bitte melde dich beim Management.`;
+  const leitstelle = rolleId(d, R.LEITSTELLE);
+  const uid = i.member.user.id;
+
+  await api(env, "POST", `/channels/${kanal.id}/messages`, {
+    content: leitstelle ? `<@&${leitstelle}> Neue Objektschutz-Anfrage` : "Neue Objektschutz-Anfrage",
+    allowed_mentions: { roles: leitstelle ? [leitstelle] : [] },
+    embeds: [{
+      title: "🏠 Objektschutz-Anfrage",
+      color: FARBE.BLAU,
+      author: { name: anzeigeName(i.member), icon_url: avatar(i.member.user) },
+      fields: [
+        { name: "Auftraggeber", value: w.auftraggeber || "–", inline: true },
+        { name: "Zeitraum", value: w.zeit || "–", inline: true },
+        { name: "Angefragt von", value: `<@${uid}>`, inline: true },
+        { name: "Objekt / Adresse", value: w.objekt || "–" },
+        { name: "Wachposten / Gefährdung", value: w.umfang || "–" },
+        ...(w.details ? [{ name: "Details", value: w.details.slice(0, 1024) }] : []),
+        { name: "Status", value: "🟡 Offen" },
+      ],
+      timestamp: new Date().toISOString(),
+    }],
+    components: [reihe(knopf(`auf:nehmen:${uid}`, "Übernehmen", "🛡️", 3))],
+  });
+  return "✅ Ihre Objektschutz-Anfrage wurde an die Leitstelle weitergeleitet. Wir melden uns bei Ihnen.";
+}
+
 // Knopf „Übernehmen“ – aktualisiert die Nachricht direkt
 export async function auftragUebernehmen(env, ctx, i, anfragerId) {
   const d = await serverDaten(env);
@@ -56,7 +99,7 @@ export async function auftragUebernehmen(env, ctx, i, anfragerId) {
     f.name === "Status" ? { name: "Status", value: `🟢 Übernommen von <@${i.member.user.id}>` } : f,
   );
   ctx.waitUntil(dmSenden(env, anfragerId, {
-    content: `🛡️ Deine Personenschutz-Anfrage wurde von **${anzeigeName(i.member)}** übernommen. ` +
+    content: `🛡️ Deine Anfrage bei Titan wurde von **${anzeigeName(i.member)}** übernommen. ` +
       "Du wirst in Kürze kontaktiert.",
   }));
   return json({

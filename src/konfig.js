@@ -29,6 +29,8 @@ export const K = {
   BEWERBUNGSINFO: "📋・bewerbungsinfo",
   WILLKOMMEN: "👋・willkommen",
   PREISE: "💶・preise",
+  BASIS: "🏰・basis-wache",
+  OBJEKTSCHUTZ: "🏠・objektschutz",
   ANKUENDIGUNGEN: "📢・ankündigungen",
   AUFTRAGSANFRAGEN: "💼・auftragsanfragen",
   ALLGEMEIN: "💬・allgemein",
@@ -43,6 +45,7 @@ export const KAT = {
   TICKETS: "🎫 TICKETS",
   MANAGEMENT: "👔 MANAGEMENT",
   KLIENTEN: "📝 BEWERBUNG & KLIENTEN",
+  OPERATIV: "🛡️ OPERATIVE EINHEIT",
 };
 
 export const TICKET_ARTEN = {
