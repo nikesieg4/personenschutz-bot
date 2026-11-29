@@ -151,7 +151,9 @@ function bewerbungsregeln() {
     embeds: [{
       title: `📋 Bewerbungsregeln – ${NAME}`,
       color: 0x0284c7,
-      description: "Bevor du dich bewirbst, lies dir diese Regeln bitte vollständig durch.",
+      description:
+        "Bevor du dich bewirbst, lies dir diese Regeln bitte vollständig durch.\n" +
+        "⚠️ **Bei jeder Bewerbung wird ein Backgroundcheck durchgeführt.**",
       fields: [
         { name: "✅ Voraussetzungen", value: [
           "• Mindestens **14 Jahre** alt",
@@ -170,8 +172,9 @@ function bewerbungsregeln() {
           "`1` Formular über den Button unten ausfüllen",
           "`2` Es öffnet sich ein privater Kanal für dich",
           "`3` Die Personalabteilung prüft deine Bewerbung (in der Regel innerhalb von **72 Stunden**)",
-          "`4` Bewerbungsgespräch im Sprachkanal",
-          "`5` Bei Erfolg: Aufnahme als **Trainee** und Start der Ausbildung",
+          "`4` **Backgroundcheck**: Überprüfung deiner Akte bei der Polizei (IC)",
+          "`5` Bewerbungsgespräch im Sprachkanal",
+          "`6` Bei Erfolg: Aufnahme als **Trainee** und Start der Ausbildung",
         ].join("\n") },
         { name: "🚫 Bitte nicht", value: [
           "• Teammitglieder per DM nach dem Stand fragen – nutze deinen Bewerbungskanal.",
