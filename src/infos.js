@@ -68,7 +68,7 @@ function regelwerk() {
         color: 0xd4af37,
         description:
           "Mit deinem Beitritt zu Titan akzeptierst du dieses Regelwerk.\n" +
-          "Es gilt **zusätzlich** zum Regelwerk von Berlin City RP – bei Widersprüchen hat das Serverregelwerk Vorrang.\n" +
+          "Es gilt **zusätzlich** zum Regelwerk von NRP – bei Widersprüchen hat das Serverregelwerk Vorrang.\n" +
           "*Unwissenheit schützt nicht vor Konsequenzen.*",
       },
       {
@@ -164,7 +164,7 @@ function bewerbungsregeln() {
         { name: "✅ Voraussetzungen", value: [
           "• Mindestens **14 Jahre** alt",
           "• Funktionierendes **Mikrofon**",
-          "• Aktiver Spieler auf **Berlin City RP**",
+          "• Aktiver Spieler auf **NRP**",
           "• Keine offenen schweren Sanktionen auf dem Server",
           "• **Keine offenen Haftbefehle** oder sonstigen Fahndungen bei der Polizei (IC)",
         ].join("\n") },
@@ -208,7 +208,7 @@ function willkommen(d) {
         color: 0xd4af37,
         description:
           `*${MOTTO}*\n\n` +
-          "**Titan Personenschutz** ist die Personenschutz-Fraktion auf **Berlin City RP**. " +
+          "**Titan Personenschutz** ist die Personenschutz-Fraktion auf **NRP**. " +
           "Wir sorgen für die Sicherheit von VIPs, Politikern, Geschäftsleuten und Veranstaltungen – " +
           "professionell, diskret und immer einen Schritt voraus.\n\n" +
           "Bei uns zählen **Disziplin, Teamgeist und ernsthaftes Roleplay**. " +
@@ -247,7 +247,7 @@ function willkommen(d) {
             value: "Öffne ein Ticket – das Management hilft dir gerne weiter.",
           },
         ],
-        footer: { text: `${NAME}  ·  Berlin City RP` },
+        footer: { text: `${NAME}  ·  NRP` },
       },
     ],
     allowed_mentions: { parse: [] },
@@ -261,11 +261,12 @@ const euro = (n) => `${n.toLocaleString("de-DE")} €`;
 
 const PREIS_PERSONENSCHUETZER = 2500; // pro Person und 30 Minuten
 
-// Stark gepanzert (80 %) – deshalb deutlich teurer als ein Personenschützer
+// Fahrzeugklassen (NRP) – stark gepanzert, deshalb teurer als ein Personenschützer
 const FAHRZEUGE = [
-  ["Stuttgart Majestic", "VIP-Panzerlimousine – unser Flaggschiff", 9000],
-  ["BKM M3 G80", "Hochleistungs-Sportlimousine", 7500],
-  ["BKM M5", "Business-Sportlimousine", 5500],
+  ["🏎️ Sportwagen", "Maximale Geschwindigkeit und Wendigkeit", 9000],
+  ["💎 Premium & Luxus", "Repräsentative Oberklasse für VIPs", 7500],
+  ["🚙 SUV & Geländewagen", "Viel Platz, hohe Sitzposition, robust", 6000],
+  ["🚗 Standard", "Unauffällige Limousinen und Kombis – ideal für diskrete Fahrten", 4500],
 ];
 
 function preisliste() {
@@ -273,7 +274,7 @@ function preisliste() {
     const zusatz = n >= 3 ? " · inkl. Detail Leader" : "";
     return `**${n} Personenschützer**${zusatz} — ${euro(n * PREIS_PERSONENSCHUETZER)}`;
   });
-  const beispielAuto = FAHRZEUGE[0];
+  const beispielAuto = FAHRZEUGE[1];
   const beispiel = 3 * PREIS_PERSONENSCHUETZER + beispielAuto[2];
   return {
     embeds: [
@@ -306,14 +307,14 @@ function preisliste() {
           "Ein gebuchter Personenschützer fährt das Fahrzeug als Security Driver.",
           "",
           ...FAHRZEUGE.map(([name, art, preis]) => `**${name}** · ${art} — + ${euro(preis)}`),
-          "*Weitere Fahrzeuge auf Anfrage*",
+          "*Vom Sportwagen bis zum unauffälligen Alltagsauto – das passende Fahrzeug stimmen wir mit Ihnen ab.*",
         ].join("\n"),
       },
       {
         title: "🧮 Beispiel",
         color: 0x0d9488,
         description:
-          `3 Personenschützer (inkl. Detail Leader) + ${beispielAuto[0]}\n` +
+          `3 Personenschützer (inkl. Detail Leader) + Fahrzeug ${beispielAuto[0]}\n` +
           `${euro(3 * PREIS_PERSONENSCHUETZER)} + ${euro(beispielAuto[2])} = **${euro(beispiel)}** / 30 Min.\n` +
           `Bezahlung: **${euro(beispiel / 2)}** vorher · **${euro(beispiel / 2)}** nachher\n` +
           "└ einer fährt als Security Driver, einer leitet den Einsatz",
