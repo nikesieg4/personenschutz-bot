@@ -259,7 +259,7 @@ function willkommen(d) {
 
 const euro = (n) => `${n.toLocaleString("de-DE")} €`;
 
-const PREIS_PERSONENSCHUETZER = 2500; // pro Person und 30 Minuten
+const PREIS_PERSONENSCHUETZER = 7500; // pro Person und 30 Minuten
 
 // Fahrzeugklassen (NRP) – Preise auf Anfrage
 const FAHRZEUGE = [
@@ -327,7 +327,7 @@ function preisliste() {
           "",
           `🧍 **Wachposten** (Tor, Eingang oder Streife) — ${euro(PREIS_PERSONENSCHUETZER)} / 30 Min. pro Person`,
           "🎖️ Ab **3 Wachposten** übernimmt einer als **Detail Leader** die Leitung – ohne Aufpreis.",
-          `🔍 **Sicherheitsbegehung** – Schwachstellen-Check Ihres Objekts (einmalig) — ${euro(5000)}`,
+          `🔍 **Sicherheitsbegehung** – Schwachstellen-Check Ihres Objekts (einmalig) — ${euro(15000)}`,
           "🌙 **Langzeit- & Nachtbewachung** — auf Anfrage",
         ].join("\n"),
       },
@@ -347,6 +347,7 @@ function preisliste() {
         description: [
           "• 💳 **Bezahlung: immer die Hälfte vorher, die Hälfte nachher** – bei allen Leistungen",
           "• Mindestbuchung: **30 Minuten**",
+          "• Beträge über 50.000 € werden in mehreren Überweisungen bezahlt",
           "• Kurzfristige Aufträge (unter 2 Stunden Vorlauf): **+25 %**",
           "• Hochrisiko-Einsätze: **+50 %** (Einschätzung durch die Leitstelle)",
           "",
