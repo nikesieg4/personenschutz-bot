@@ -261,12 +261,12 @@ const euro = (n) => `${n.toLocaleString("de-DE")} €`;
 
 const PREIS_PERSONENSCHUETZER = 2500; // pro Person und 30 Minuten
 
-// Fahrzeugklassen (NRP) – stark gepanzert, deshalb teurer als ein Personenschützer
+// Fahrzeugklassen (NRP) – Preise auf Anfrage
 const FAHRZEUGE = [
-  ["🏎️ Sportwagen", "Maximale Geschwindigkeit und Wendigkeit", 9000],
-  ["💎 Premium & Luxus", "Repräsentative Oberklasse für VIPs", 7500],
-  ["🚙 SUV & Geländewagen", "Viel Platz, hohe Sitzposition, robust", 6000],
-  ["🚗 Standard", "Unauffällige Limousinen und Kombis – ideal für diskrete Fahrten", 4500],
+  ["🏎️ Sportwagen", "Maximale Geschwindigkeit und Wendigkeit"],
+  ["💎 Premium & Luxus", "Repräsentative Oberklasse für VIPs"],
+  ["🚙 SUV & Geländewagen", "Viel Platz, hohe Sitzposition, robust"],
+  ["🚗 Standard", "Unauffällige Limousinen und Kombis – ideal für diskrete Fahrten"],
 ];
 
 function preisliste() {
@@ -274,8 +274,7 @@ function preisliste() {
     const zusatz = n >= 3 ? " · inkl. Detail Leader" : "";
     return `**${n} Personenschützer**${zusatz} — ${euro(n * PREIS_PERSONENSCHUETZER)}`;
   });
-  const beispielAuto = FAHRZEUGE[1];
-  const beispiel = 3 * PREIS_PERSONENSCHUETZER + beispielAuto[2];
+  const beispiel = 3 * PREIS_PERSONENSCHUETZER;
   return {
     embeds: [
       {
@@ -303,21 +302,22 @@ function preisliste() {
         title: "🚘 Fahrzeuge – optional",
         color: 0x475569,
         description: [
-          "🛡️ **Alle Fahrzeuge sind zu 80 % gepanzert** – maximaler Schutz auf jeder Fahrt.",
           "Ein gebuchter Personenschützer fährt das Fahrzeug als Security Driver.",
           "",
-          ...FAHRZEUGE.map(([name, art, preis]) => `**${name}** · ${art} — + ${euro(preis)}`),
-          "*Vom Sportwagen bis zum unauffälligen Alltagsauto – das passende Fahrzeug stimmen wir mit Ihnen ab.*",
+          ...FAHRZEUGE.map(([name, art]) => `**${name}** · ${art}`),
+          "",
+          "🛡️ **Auf Wunsch zu 80 % gepanzert** – maximaler Schutz auf jeder Fahrt.",
+          "💬 **Preise auf Anfrage** – vom Sportwagen bis zum unauffälligen Alltagsauto stimmen wir das passende Fahrzeug mit Ihnen ab.",
         ].join("\n"),
       },
       {
         title: "🧮 Beispiel",
         color: 0x0d9488,
         description:
-          `3 Personenschützer (inkl. Detail Leader) + Fahrzeug ${beispielAuto[0]}\n` +
-          `${euro(3 * PREIS_PERSONENSCHUETZER)} + ${euro(beispielAuto[2])} = **${euro(beispiel)}** / 30 Min.\n` +
+          "3 Personenschützer (inkl. Detail Leader) für 30 Minuten\n" +
+          `3 × ${euro(PREIS_PERSONENSCHUETZER)} = **${euro(beispiel)}**\n` +
           `Bezahlung: **${euro(beispiel / 2)}** vorher · **${euro(beispiel / 2)}** nachher\n` +
-          "└ einer fährt als Security Driver, einer leitet den Einsatz",
+          "└ mit Fahrzeug: zzgl. Fahrzeugpreis nach Absprache",
       },
       {
         title: "🏠 Objektschutz – Grundstücke, Firmen & Basen",
